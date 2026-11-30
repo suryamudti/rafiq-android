@@ -31,9 +31,18 @@ class QuranRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val databaseCopier: DatabaseCopier
 ) : QuranRepository {
+    private val dbLock = Any()
+
+    @Volatile
     private var quranDb: SQLiteDatabase? = null
+
+    @Volatile
     private var translationIdDb: SQLiteDatabase? = null
+
+    @Volatile
     private var translationEnDb: SQLiteDatabase? = null
+
+    @Volatile
     private var metadataCache: Map<String, VerseMetadata>? = null
 
     override fun getChapters(localeCode: String): Result<List<Surah>, AppError> {
@@ -64,23 +73,23 @@ class QuranRepositoryImpl @Inject constructor(
     override fun getAyahsWithTranslation(suraNumber: Int, localeCode: String): Result<List<Ayah>, AppError> {
         return try {
             val db = getQuranDatabase()
-            val cursor = db.rawQuery(
+            val rawList = mutableListOf<AyahData>()
+            db.rawQuery(
                 "SELECT sura, aya, text, bismillah FROM quran WHERE sura = ? ORDER BY CAST(aya AS INTEGER) ASC",
                 arrayOf(suraNumber.toString())
-            )
-            val rawList = mutableListOf<AyahData>()
-            while (cursor.moveToNext()) {
-                val bismillahStr = if (cursor.isNull(3)) null else cursor.getString(3)
-                rawList.add(
-                    AyahData(
-                        sura = cursor.getString(0).toIntOrNull() ?: 0,
-                        aya = cursor.getString(1).toIntOrNull() ?: 0,
-                        text = cursor.getString(2),
-                        bismillah = if (bismillahStr.isNullOrEmpty()) null else bismillahStr
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val bismillahStr = if (cursor.isNull(3)) null else cursor.getString(3)
+                    rawList.add(
+                        AyahData(
+                            sura = cursor.getString(0).toIntOrNull() ?: 0,
+                            aya = cursor.getString(1).toIntOrNull() ?: 0,
+                            text = cursor.getString(2),
+                            bismillah = if (bismillahStr.isNullOrEmpty()) null else bismillahStr
+                        )
                     )
-                )
+                }
             }
-            cursor.close()
 
             val metadata = getMetadataMap()
             val translationMapId = getTranslationForSuraSafe(suraNumber, "id")
@@ -129,16 +138,22 @@ class QuranRepositoryImpl @Inject constructor(
                 .take(limit)
             val metadata = getMetadataMap()
 
-            val results = keys.map { (sura, aya) ->
-                val arabicData = arabicMatches[sura to aya] ?: fetchArabic(sura, aya)
+            val missingArabicKeys = keys.filter { it !in arabicMatches }
+            val fetchedArabic = fetchArabicBatch(missingArabicKeys)
+
+            val missingTranslationKeys = keys.filter { it !in translationMatches }
+            val fetchedTranslations = fetchTranslationsBatch(missingTranslationKeys, localeCode)
+
+            val results = keys.map { key ->
+                val (sura, aya) = key
+                val arabicData = arabicMatches[key] ?: fetchedArabic[key]
                 val meta = metadata["$sura:$aya"]
                 AyahData(
                     sura = sura,
                     aya = aya,
                     text = arabicData?.text ?: "",
                     bismillah = arabicData?.bismillah,
-                    translation = translationMatches[sura to aya]
-                        ?: getTranslationForAya(sura, aya, localeCode),
+                    translation = translationMatches[key] ?: fetchedTranslations[key],
                     page = meta?.page ?: 0,
                     juz = meta?.juz ?: 0,
                     sajda = meta?.sajda ?: false,
@@ -152,39 +167,42 @@ class QuranRepositoryImpl @Inject constructor(
     }
 
     private fun getMetadataMap(): Map<String, VerseMetadata> {
-        if (metadataCache != null) return metadataCache!!
-        val json = readAssetJson("quran-data/quran-metadata.json")
-        val verses = json.getJSONArray("verses")
-        val map = mutableMapOf<String, VerseMetadata>()
-        for (i in 0 until verses.length()) {
-            val v = verses.getJSONObject(i)
-            val sura = v.getInt("sura")
-            val aya = v.getInt("aya")
-            val sajdaObj = v.optJSONObject("sajda")
-            val sajda = sajdaObj != null
-            val sajdaType = sajdaObj?.optString("type").let { if (it.isNullOrEmpty()) null else it }
-            map["$sura:$aya"] = VerseMetadata(
-                page = v.getInt("page"),
-                juz = v.getInt("juz"),
-                sajda = sajda,
-                sajdaType = sajdaType
-            )
+        metadataCache?.let { return it }
+        return synchronized(dbLock) {
+            metadataCache?.let { return it }
+            val json = readAssetJson("quran-data/quran-metadata.json")
+            val verses = json.getJSONArray("verses")
+            val map = mutableMapOf<String, VerseMetadata>()
+            for (i in 0 until verses.length()) {
+                val v = verses.getJSONObject(i)
+                val sura = v.getInt("sura")
+                val aya = v.getInt("aya")
+                val sajdaObj = v.optJSONObject("sajda")
+                val sajda = sajdaObj != null
+                val sajdaType = sajdaObj?.optString("type").let { if (it.isNullOrEmpty()) null else it }
+                map["$sura:$aya"] = VerseMetadata(
+                    page = v.getInt("page"),
+                    juz = v.getInt("juz"),
+                    sajda = sajda,
+                    sajdaType = sajdaType
+                )
+            }
+            metadataCache = map
+            map
         }
-        metadataCache = map
-        return map
     }
 
     private fun getTranslationForSura(suraNumber: Int, localeCode: String): Map<Int, String> {
         val db = getTranslationDatabase(localeCode) ?: return emptyMap()
-        val cursor = db.rawQuery(
+        val map = mutableMapOf<Int, String>()
+        db.rawQuery(
             "SELECT ayah, text FROM verses WHERE CAST(sura AS INTEGER) = ?",
             arrayOf(suraNumber.toString())
-        )
-        val map = mutableMapOf<Int, String>()
-        while (cursor.moveToNext()) {
-            map[cursor.getInt(0)] = cursor.getString(1)
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                map[cursor.getInt(0)] = cursor.getString(1)
+            }
         }
-        cursor.close()
         return map
     }
 
@@ -198,47 +216,54 @@ class QuranRepositoryImpl @Inject constructor(
     }
 
     private fun getQuranDatabase(): SQLiteDatabase {
-        if (quranDb?.isOpen == true) return quranDb!!
-        databaseCopier.copyDatabaseIfNeeded("quran-uthmani.db")
-        val dbFile = File(context.filesDir, "databases/quran-uthmani.db")
-        quranDb = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
-        return quranDb!!
+        val existing = quranDb
+        if (existing?.isOpen == true) return existing
+        return synchronized(dbLock) {
+            val current = quranDb
+            if (current?.isOpen == true) return current
+            databaseCopier.copyDatabaseIfNeeded("quran-uthmani.db")
+            val dbFile = File(context.filesDir, "databases/quran-uthmani.db")
+            val opened = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+            quranDb = opened
+            opened
+        }
     }
 
     private fun getTranslationDatabase(localeCode: String): SQLiteDatabase? {
         val isId = localeCode == "id"
-        val cachedDb = if (isId) translationIdDb else translationEnDb
-        if (cachedDb?.isOpen == true) return cachedDb
+        val existing = if (isId) translationIdDb else translationEnDb
+        if (existing?.isOpen == true) return existing
+        return synchronized(dbLock) {
+            val current = if (isId) translationIdDb else translationEnDb
+            if (current?.isOpen == true) return current
 
-        val fileKey = if (isId) "translations/id.indonesian.db" else "translations/en.sahih.db"
-        val flatName = fileKey.replace('/', '_')
-        val dbFile = File(context.filesDir, "databases/$flatName")
+            val fileKey = if (isId) "translations/id.indonesian.db" else "translations/en.sahih.db"
+            val flatName = fileKey.replace('/', '_')
+            val dbFile = File(context.filesDir, "databases/$flatName")
 
-        if (!databaseCopier.copyAndVerifyTranslationDb(fileKey)) {
-            android.util.Log.w("QuranRepository", "Retrying copy for $fileKey after failed verification")
-            dbFile.delete()
             if (!databaseCopier.copyAndVerifyTranslationDb(fileKey)) {
-                android.util.Log.e("QuranRepository", "Failed to copy and verify translation database: $fileKey")
-                return null
+                android.util.Log.w("QuranRepository", "Retrying copy for $fileKey after failed verification")
+                dbFile.delete()
+                if (!databaseCopier.copyAndVerifyTranslationDb(fileKey)) {
+                    android.util.Log.e("QuranRepository", "Failed to copy and verify translation database: $fileKey")
+                    return null
+                }
             }
-        }
 
-        return try {
-            val db = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
-            if (isId) translationIdDb = db else translationEnDb = db
-            db
-        } catch (e: Exception) {
-            android.util.Log.e("QuranRepository", "Error opening translation database: ${dbFile.absolutePath}", e)
-            dbFile.delete()
-            null
+            try {
+                val db = SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READONLY)
+                if (isId) translationIdDb = db else translationEnDb = db
+                db
+            } catch (e: Exception) {
+                android.util.Log.e("QuranRepository", "Error opening translation database: ${dbFile.absolutePath}", e)
+                dbFile.delete()
+                null
+            }
         }
     }
 
     private fun readAssetJson(path: String): JSONObject {
-        val stream = context.assets.open(path)
-        val reader = BufferedReader(InputStreamReader(stream))
-        val text = reader.readText()
-        reader.close()
+        val text = BufferedReader(InputStreamReader(context.assets.open(path))).use { it.readText() }
         return JSONObject(text)
     }
 
@@ -291,40 +316,84 @@ class QuranRepositoryImpl @Inject constructor(
         return result
     }
 
-    private fun fetchArabic(sura: Int, aya: Int): AyahData? {
+    private fun fetchArabicBatch(keys: List<Pair<Int, Int>>): Map<Pair<Int, Int>, AyahData> {
+        if (keys.isEmpty()) return emptyMap()
         val db = getQuranDatabase()
-        db.rawQuery(
-            "SELECT text, bismillah FROM quran WHERE sura = ? AND aya = ?",
-            arrayOf(sura.toString(), aya.toString())
-        ).use { c ->
-            if (!c.moveToFirst()) return null
-            val bismillahStr = if (c.isNull(1)) null else c.getString(1)
-            return AyahData(
-                sura = sura,
-                aya = aya,
-                text = c.getString(0),
-                bismillah = if (bismillahStr.isNullOrEmpty()) null else bismillahStr
-            )
+        val result = mutableMapOf<Pair<Int, Int>, AyahData>()
+        for ((sura, pairs) in keys.groupBy { it.first }) {
+            val distinctAyas = pairs.map { it.second }.distinct()
+            for (chunk in distinctAyas.chunked(SQLITE_IN_CLAUSE_CHUNK_SIZE)) {
+                val placeholders = chunk.joinToString(",") { "?" }
+                val args = Array(chunk.size + 1) { index ->
+                    if (index == 0) sura.toString() else chunk[index - 1].toString()
+                }
+                db.rawQuery(
+                    "SELECT aya, text, bismillah FROM quran WHERE sura = ? AND aya IN ($placeholders)",
+                    args
+                ).use { c ->
+                    while (c.moveToNext()) {
+                        val aya = c.getString(0).toIntOrNull() ?: 0
+                        val bismillahStr = if (c.isNull(2)) null else c.getString(2)
+                        result[sura to aya] = AyahData(
+                            sura = sura,
+                            aya = aya,
+                            text = c.getString(1),
+                            bismillah = if (bismillahStr.isNullOrEmpty()) null else bismillahStr
+                        )
+                    }
+                }
+            }
         }
+        return result
     }
 
-    private fun getTranslationForAya(sura: Int, aya: Int, localeCode: String): String? {
+    private fun fetchTranslationsBatch(
+        keys: List<Pair<Int, Int>>,
+        localeCode: String
+    ): Map<Pair<Int, Int>, String> {
+        if (keys.isEmpty()) return emptyMap()
         if (localeCode == "both") {
-            return getTranslationForAyaSingle(sura, aya, "id") ?: getTranslationForAyaSingle(sura, aya, "en")
+            val idTranslations = fetchTranslationsBatchSingle(keys, "id")
+            val remaining = keys.filter { it !in idTranslations }
+            if (remaining.isEmpty()) return idTranslations
+            val enTranslations = fetchTranslationsBatchSingle(remaining, "en")
+            return enTranslations + idTranslations
         }
-        return getTranslationForAyaSingle(sura, aya, localeCode)
+        return fetchTranslationsBatchSingle(keys, localeCode)
     }
 
-    private fun getTranslationForAyaSingle(sura: Int, aya: Int, localeCode: String): String? {
-        val db = getTranslationDatabase(localeCode) ?: return null
-        db.rawQuery(
-            "SELECT text FROM verses WHERE CAST(sura AS INTEGER) = ? AND ayah = ?",
-            arrayOf(sura.toString(), aya.toString())
-        ).use { c ->
-            return if (c.moveToFirst()) c.getString(0) else null
+    private fun fetchTranslationsBatchSingle(
+        keys: List<Pair<Int, Int>>,
+        localeCode: String
+    ): Map<Pair<Int, Int>, String> {
+        if (keys.isEmpty()) return emptyMap()
+        val db = getTranslationDatabase(localeCode) ?: return emptyMap()
+        val result = mutableMapOf<Pair<Int, Int>, String>()
+        for ((sura, pairs) in keys.groupBy { it.first }) {
+            val distinctAyas = pairs.map { it.second }.distinct()
+            for (chunk in distinctAyas.chunked(SQLITE_IN_CLAUSE_CHUNK_SIZE)) {
+                val placeholders = chunk.joinToString(",") { "?" }
+                val args = Array(chunk.size + 1) { index ->
+                    if (index == 0) sura.toString() else chunk[index - 1].toString()
+                }
+                db.rawQuery(
+                    "SELECT ayah, text FROM verses WHERE CAST(sura AS INTEGER) = ? AND CAST(ayah AS INTEGER) IN ($placeholders)",
+                    args
+                ).use { c ->
+                    while (c.moveToNext()) {
+                        val aya = c.getInt(0)
+                        result[sura to aya] = c.getString(1)
+                    }
+                }
+            }
         }
+        return result
     }
 
     private fun escapeLike(input: String): String =
         input.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+    companion object {
+        private const val SQLITE_IN_CLAUSE_CHUNK_SIZE = 500
+    }
 }
