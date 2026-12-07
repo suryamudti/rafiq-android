@@ -7,9 +7,9 @@
   <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.1.20-blue.svg?style=flat&logo=kotlin" alt="Kotlin"/></a>
   <a href="https://developer.android.com/about/versions/marshmallow"><img src="https://img.shields.io/badge/Min%20SDK-23%2B-brightgreen.svg" alt="Min SDK"/></a>
   <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack-Compose%20(M3)-4285F4.svg?style=flat&logo=android" alt="Jetpack Compose"/></a>
-  <a href="https://developer.android.com/training/wearables/compose"><img src="https://img.shields.io/badge/Wear%20OS-Compose%201.4.1-00838F.svg?style=flat&logo=wearos" alt="Wear OS Compose"/></a>
-  <a href="https://developer.android.com/training/tv"><img src="https://img.shields.io/badge/Android%20TV-Compose%201.0.0-00838F.svg?style=flat&logo=androidtv" alt="Android TV Compose"/></a>
-  <a href="https://insert-koin.io/"><img src="https://img.shields.io/badge/Koin-4.0.2-orange.svg?style=flat" alt="Koin"/></a>
+  <a href="https://developer.android.com/training/wearables/compose"><img src="https://img.shields.io/badge/Wear%20OS-Compose%201.6.2-00838F.svg?style=flat&logo=wearos" alt="Wear OS Compose"/></a>
+  <a href="https://developer.android.com/training/tv"><img src="https://img.shields.io/badge/Android%20TV-Compose%201.1.0-00838F.svg?style=flat&logo=androidtv" alt="Android TV Compose"/></a>
+  <a href="https://insert-koin.io/"><img src="https://img.shields.io/badge/Koin-4.1.1-orange.svg?style=flat" alt="Koin"/></a>
   <a href="https://dagger.dev/hilt/"><img src="https://img.shields.io/badge/Hilt-2.56.2-yellow.svg" alt="Hilt"/></a>
 </p>
 
@@ -94,34 +94,34 @@ Go to the [Releases](https://github.com/suryamudti/rafiq-android/releases) secti
 - **[Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html)** (2.1.20): Shared business logic and common codebase targeting Android and iOS.
 - **[Android Gradle Plugin](https://developer.android.com/build)** (8.9.2): Modern Android build pipeline.
 - **[Coroutines](https://github.com/Kotlin/kotlinx.coroutines)** + **[Flow](https://kotlin.github.io/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/)**: Asynchronous and reactive programming streams.
-- **[Koin Multiplatform](https://insert-koin.io/)** (4.0.2): Multiplatform dependency injection across common, Android, and iOS targets.
+- **[Koin Multiplatform](https://insert-koin.io/)** (4.1.1): Multiplatform dependency injection across common, Android, and iOS targets.
 - **[Hilt](https://dagger.dev/hilt/)** (2.56.2): Android dependency injection framework (KAPT).
-- **[Navigation3](https://developer.android.com/guide/navigation)**: Type-safe Compose navigation using Kotlin `@Serializable` data tokens.
+- **[Navigation3](https://developer.android.com/guide/navigation)** (1.1.7): Type-safe Compose navigation using Kotlin `@Serializable` data tokens.
 - **MVVM Architecture + Repository Pattern**: Separation of concerns between UI, Domain, and Data layers.
 
 ### UI & Styling (Design Engineering)
 - **[Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform/)** (1.7.3): Declarative multiplatform UI framework for Android and iOS (`:composeApp`).
-- **[Jetpack Compose](https://developer.android.com/jetpack/compose)**: Modern declarative UI toolkit for Android (`:app`).
-- **[Wear OS Compose](https://developer.android.com/training/wearables/compose)** (1.4.1): Declarative watch UI toolkit via `androidx.wear.compose:compose-material`, `androidx.wear.compose:compose-foundation`, and `androidx.wear.compose:compose-navigation` (`:wear`).
-- **[Wear OS Complications & Tiles](https://developer.android.com/training/wearables/complications)**: Watchface complication data source (`androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1`) and ProtoLayout Tile service (`androidx.wear.tiles:tiles:1.4.1`, `androidx.wear.protolayout:protolayout:1.2.1`) (`:wear`).
-- **[Android TV Compose](https://developer.android.com/training/tv)** (1.0.0): 10-foot widescreen TV UI toolkit via `androidx.tv:tv-material` (`:tv`).
+- **[Jetpack Compose](https://developer.android.com/jetpack/compose)** (BoM 2026.06.01): Modern declarative UI toolkit for Android (`:app`).
+- **[Wear OS Compose](https://developer.android.com/training/wearables/compose)** (1.6.2): Declarative watch UI toolkit via `androidx.wear.compose:compose-material`, `androidx.wear.compose:compose-foundation`, and `androidx.wear.compose:compose-navigation` (`:wear`).
+- **[Wear OS Complications & Tiles](https://developer.android.com/training/wearables/complications)**: Watchface complication data source (`androidx.wear.watchface:watchface-complications-data-source-ktx:1.3.0`) and ProtoLayout Tile service (`androidx.wear.tiles:tiles:1.6.2`, `androidx.wear.protolayout:protolayout:1.4.2`) (`:wear`).
+- **[Android TV Compose](https://developer.android.com/training/tv)** (1.1.0): 10-foot widescreen TV UI toolkit via `androidx.tv:tv-material` (`:tv`).
 - **[Material Design 3](https://m3.material.io/)**: Modern design system, dynamic color schemes, and Islamic emerald & gold palette.
 - **Emil Kowalski Design Principles**: Tactile interaction physics via `Modifier.rafiqPressable()` with spring dynamics (`dampingRatio = 0.75f`, `stiffness = 400f`), Apple cubic bezier easing (`AppleEaseOut`), continuous curvature geometry (squircle pills & cards), and specular highlight borders (`RafiqSpecularHighlightBorder`).
 - **Custom Typography**: Arabic font support via `FontFamily(Font(R.font.me_quran))` and negative title letter tracking for refined optical balance.
 
 ### Data & Local Storage
-- **[Room Database KMP](https://developer.android.com/training/data-storage/room)** (2.8.4): SQLite object mapping library with Bundled SQLite Driver.
-- **[DataStore Preferences](https://developer.android.com/topic/libraries/architecture/datastore)**: Multiplatform type-safe key-value data storage.
+- **[Room Database KMP](https://developer.android.com/training/data-storage/room)** (2.8.5): SQLite object mapping library with Bundled SQLite Driver (`2.7.1`).
+- **[DataStore Preferences](https://developer.android.com/topic/libraries/architecture/datastore)** (1.1.1): Multiplatform type-safe key-value data storage.
 
 ### Network & Media
-- **[Ktor Client](https://ktor.io/)** (3.1.1): Multiplatform asynchronous HTTP client with `kotlinx.serialization`.
-- **[Retrofit2](https://github.com/square/retrofit) & Gson**: Type-safe REST clients for Prayer Times, Tafsir, and Metals spot prices.
-- **[OkHttp](https://square.github.io/okhttp/)**: HTTP client with logging interceptor.
-- **[Media3 ExoPlayer](https://developer.android.com/guide/topics/media/media3)**: Audio playback engine for streaming recitations.
-- **[Google Play Services Location](https://developers.google.com/android/reference/com/google/android/gms/location/package-summary)**: Fused location provider for nearby mosques.
-- **[MapLibre Native](https://maplibre.org/)** (13.5.1): MapLibre rendering with GeoJson clustering for nearby mosques (BSD-2, no API key/billing).
-- **[Firebase Crashlytics](https://firebase.google.com/docs/crashlytics)** (BoM 34.4.0): Crash reporting for release/staging builds.
-- **[WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)**: Deferrable background task management for notifications.
+- **[Ktor Client](https://ktor.io/)** (3.2.3): Multiplatform asynchronous HTTP client with `kotlinx.serialization` (`1.8.1`).
+- **[Retrofit](https://github.com/square/retrofit) (3.0.0) & Gson (2.15.0)**: Type-safe REST clients for Prayer Times, Tafsir, and Metals spot prices.
+- **[OkHttp](https://square.github.io/okhttp/)** (5.4.0): HTTP client with logging interceptor.
+- **[Media3 ExoPlayer](https://developer.android.com/guide/topics/media/media3)** (1.11.1): Audio playback engine for streaming recitations.
+- **[Google Play Services Location](https://developers.google.com/android/reference/com/google/android/gms/location/package-summary)** (21.3.0): Fused location provider for nearby mosques.
+- **[MapLibre Native](https://maplibre.org/)** (13.8.0): MapLibre rendering with GeoJson clustering for nearby mosques (BSD-2, no API key/billing).
+- **[Firebase Crashlytics](https://firebase.google.com/docs/crashlytics)** (BoM 34.19.0): Crash reporting for release/staging builds.
+- **[WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)** (2.11.2): Deferrable background task management for notifications.
 
 ---
 

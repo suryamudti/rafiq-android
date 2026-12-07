@@ -64,6 +64,7 @@ android {
         excludes += "/META-INF/{AL2.0,LGPL2.1}"
         excludes += "/META-INF/LICENSE.md"
         excludes += "/META-INF/NOTICE.md"
+        excludes += "/META-INF/versions/9/OSGI-INF/MANIFEST.MF"
       }
     }
 }
@@ -160,7 +161,7 @@ dependencies {
   // WorkManager
   implementation(libs.work.runtime.ktx)
 
-  // MapLibre Native 13.5.1 (BSD-2, no API key, OSM Bright style)
+  // MapLibre Native (BSD-2, no API key, OSM Bright style)
   implementation(libs.maplibre.sdk)
 
   // Media3 ExoPlayer

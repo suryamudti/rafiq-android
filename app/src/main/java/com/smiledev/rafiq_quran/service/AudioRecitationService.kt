@@ -79,6 +79,9 @@ class AudioRecitationService : MediaSessionService() {
                     action: String,
                     extras: android.os.Bundle
                 ): Boolean = baseProvider.handleCustomCommand(session, action, extras)
+
+                override fun getNotificationChannelInfo(): androidx.media3.session.MediaNotification.Provider.NotificationChannelInfo =
+                    baseProvider.getNotificationChannelInfo()
             }
         )
     }
