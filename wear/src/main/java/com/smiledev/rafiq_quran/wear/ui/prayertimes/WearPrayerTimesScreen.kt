@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,7 +60,6 @@ import com.smiledev.rafiq_quran.wear.R
 import com.smiledev.rafiq_quran.wear.theme.WearColors
 import com.smiledev.rafiq_quran.wear.ui.components.wearRotaryScroll
 import java.text.SimpleDateFormat
-import java.util.Locale
 
 @Composable
 fun WearPrayerTimesScreen(
@@ -69,7 +69,7 @@ fun WearPrayerTimesScreen(
     val state by viewModel.uiState.collectAsState()
     val listState = rememberScalingLazyListState(initialCenterItemIndex = 0)
     val context = LocalContext.current
-    val locale = Locale.getDefault()
+    val locale = LocalLocale.current.platformLocale
     val displayDateFormat = remember(locale) { SimpleDateFormat("EEEE, d MMM", locale) }
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
