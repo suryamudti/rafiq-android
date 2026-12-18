@@ -1,10 +1,11 @@
 package com.smiledev.rafiq_quran.ui.prayerguidance
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,8 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -52,6 +51,7 @@ import com.smiledev.rafiq_quran.core.displayMessage
 import com.smiledev.rafiq_quran.domain.model.PrayerGuidanceCategory
 import com.smiledev.rafiq_quran.domain.model.PrayerGuidanceItem
 import com.smiledev.rafiq_quran.domain.model.PrayerStep
+import com.smiledev.rafiq_quran.ui.designsystem.appbar.RafiqTopAppBar
 
 private val arabicFont = FontFamily(Font(R.font.me_quran))
 
@@ -74,27 +74,9 @@ fun PrayerGuidanceDetailScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = if (item != null) (if (isId) item.nameId else item.nameEn) else "",
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
-                },
-                navigationIcon = {
-                    Text(
-                        text = stringResource(R.string.back),
-                        modifier = Modifier
-                            .clickable(onClick = onBack)
-                            .padding(16.dp),
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+            RafiqTopAppBar(
+                title = if (item != null) (if (isId) item.nameId else item.nameEn) else "",
+                onBack = onBack
             )
         }
     ) { padding ->
@@ -135,6 +117,7 @@ fun PrayerGuidanceDetailScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PrayerGuidanceDetailContent(
     item: PrayerGuidanceItem,
@@ -183,7 +166,10 @@ private fun PrayerGuidanceDetailContent(
                 Spacer(Modifier.height(8.dp))
 
                 // Category and Raka'at badges
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     val badgeCategoryText = when (item.category) {
                         PrayerGuidanceCategory.OBLIGATORY -> stringResource(R.string.category_fardhu)
                         PrayerGuidanceCategory.SUNNAH -> stringResource(R.string.category_sunnah)
@@ -253,14 +239,15 @@ private fun PrayerGuidanceDetailContent(
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = stringResource(R.string.dalil_and_evidence),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF00796B)
+                            color = Color(0xFF00796B),
+                            modifier = Modifier.weight(1f)
                         )
 
                         Surface(
@@ -278,9 +265,10 @@ private fun PrayerGuidanceDetailContent(
                     }
 
                     Spacer(Modifier.height(8.dp))
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         if (surahRef != null) {
                             Surface(
@@ -539,7 +527,8 @@ private fun StepCard(
                     text = if (isId) step.titleId else step.titleEn,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
                 )
             }
 
