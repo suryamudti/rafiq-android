@@ -1,9 +1,10 @@
 package com.smiledev.rafiq_quran.ui.sunnahguidance
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,8 +24,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,6 +47,7 @@ import com.smiledev.rafiq_quran.core.displayMessage
 import com.smiledev.rafiq_quran.domain.model.SunnahCategory
 import com.smiledev.rafiq_quran.domain.model.SunnahGuidanceItem
 import com.smiledev.rafiq_quran.domain.model.SunnahStep
+import com.smiledev.rafiq_quran.ui.designsystem.appbar.RafiqTopAppBar
 
 private val arabicFont = FontFamily(Font(R.font.me_quran))
 
@@ -71,31 +71,13 @@ fun SunnahGuidanceDetailScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = if (currentItem != null) {
-                            if (isId) currentItem.titleId else currentItem.titleEn
-                        } else {
-                            stringResource(R.string.sunnah_guidance)
-                        },
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1
-                    )
+            RafiqTopAppBar(
+                title = if (currentItem != null) {
+                    if (isId) currentItem.titleId else currentItem.titleEn
+                } else {
+                    stringResource(R.string.sunnah_guidance)
                 },
-                navigationIcon = {
-                    Text(
-                        text = stringResource(R.string.back),
-                        modifier = Modifier
-                            .clickable(onClick = onBack)
-                            .padding(16.dp),
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                onBack = onBack
             )
         }
     ) { padding ->
@@ -140,6 +122,7 @@ fun SunnahGuidanceDetailScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SunnahGuidanceDetailContent(
     item: SunnahGuidanceItem,
@@ -188,7 +171,10 @@ private fun SunnahGuidanceDetailContent(
                 Spacer(Modifier.height(8.dp))
 
                 // Badges
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     val (badgeCategoryText, badgeColor, badgeTextColor) = when (item.category) {
                         SunnahCategory.PRAYER -> Triple(
                             stringResource(R.string.category_sunnah_prayer),
@@ -276,14 +262,15 @@ private fun SunnahGuidanceDetailContent(
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
                             text = stringResource(R.string.dalil_and_evidence),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f)
                         )
 
                         Surface(
@@ -302,9 +289,10 @@ private fun SunnahGuidanceDetailContent(
 
                     // References chips
                     Spacer(Modifier.height(8.dp))
-                    Row(
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         if (surahRef != null) {
                             Surface(
@@ -486,8 +474,9 @@ private fun SunnahGuidanceDetailContent(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SunnahStepCard(
+internal fun SunnahStepCard(
     step: SunnahStep,
     isId: Boolean,
     modifier: Modifier = Modifier
@@ -508,49 +497,53 @@ private fun SunnahStepCard(
             // Step Number and Title
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.weight(1f)
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primary
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.primary
-                    ) {
-                        Text(
-                            text = "${step.order}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                        )
-                    }
-
                     Text(
-                        text = if (isId) step.titleId else step.titleEn,
-                        style = MaterialTheme.typography.titleMedium,
+                        text = "${step.order}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimary,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                     )
                 }
 
-                val hadithRef = step.hadithReference
-                val surahRef = step.surahReference
-                val ref = surahRef ?: hadithRef
-                if (ref != null) {
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
-                    ) {
-                        Text(
-                            text = ref,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
+                Text(
+                    text = if (isId) step.titleId else step.titleEn,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // Step reference badges (stacked below header so long references never compress the title)
+            val refs = listOfNotNull(step.surahReference, step.hadithReference)
+                .filter { it.isNotBlank() }
+            if (refs.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    refs.forEach { ref ->
+                        Surface(
+                            shape = RoundedCornerShape(6.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Text(
+                                text = ref,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
+                        }
                     }
                 }
             }
