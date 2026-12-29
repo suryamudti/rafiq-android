@@ -4,13 +4,13 @@
   <a href="https://github.com/suryamudti/rafiq-android/actions/workflows/pr-check.yml"><img src="https://github.com/suryamudti/rafiq-android/actions/workflows/pr-check.yml/badge.svg" alt="PR Check"/></a>
   <a href="https://github.com/suryamudti/rafiq-android/actions/workflows/release.yml"><img src="https://github.com/suryamudti/rafiq-android/actions/workflows/release.yml/badge.svg" alt="Release"/></a>
   <a href="https://kotlinlang.org/docs/multiplatform.html"><img src="https://img.shields.io/badge/Kotlin%20Multiplatform-Android%20%7C%20iOS-7F52FF.svg?style=flat&logo=kotlin" alt="Kotlin Multiplatform"/></a>
-  <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.1.20-blue.svg?style=flat&logo=kotlin" alt="Kotlin"/></a>
-  <a href="https://developer.android.com/about/versions/marshmallow"><img src="https://img.shields.io/badge/Min%20SDK-23%2B-brightgreen.svg" alt="Min SDK"/></a>
+  <a href="https://kotlinlang.org"><img src="https://img.shields.io/badge/Kotlin-2.4.21-blue.svg?style=flat&logo=kotlin" alt="Kotlin"/></a>
+  <a href="https://developer.android.com/about/versions/nougat"><img src="https://img.shields.io/badge/Min%20SDK-24%2B-brightgreen.svg" alt="Min SDK"/></a>
   <a href="https://developer.android.com/jetpack/compose"><img src="https://img.shields.io/badge/Jetpack-Compose%20(M3)-4285F4.svg?style=flat&logo=android" alt="Jetpack Compose"/></a>
   <a href="https://developer.android.com/training/wearables/compose"><img src="https://img.shields.io/badge/Wear%20OS-Compose%201.6.2-00838F.svg?style=flat&logo=wearos" alt="Wear OS Compose"/></a>
   <a href="https://developer.android.com/training/tv"><img src="https://img.shields.io/badge/Android%20TV-Compose%201.1.0-00838F.svg?style=flat&logo=androidtv" alt="Android TV Compose"/></a>
-  <a href="https://insert-koin.io/"><img src="https://img.shields.io/badge/Koin-4.1.1-orange.svg?style=flat" alt="Koin"/></a>
-  <a href="https://dagger.dev/hilt/"><img src="https://img.shields.io/badge/Hilt-2.56.2-yellow.svg" alt="Hilt"/></a>
+  <a href="https://insert-koin.io/"><img src="https://img.shields.io/badge/Koin-4.2.2-orange.svg?style=flat" alt="Koin"/></a>
+  <a href="https://dagger.dev/hilt/"><img src="https://img.shields.io/badge/Hilt-2.61-yellow.svg" alt="Hilt"/></a>
 </p>
 
 <p align="center">
@@ -91,17 +91,17 @@ Go to the [Releases](https://github.com/suryamudti/rafiq-android/releases) secti
 ## 🛠️ Tech Stack & Open-Source Libraries
 
 ### Architecture & Multiplatform Core
-- **[Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html)** (2.1.20): Shared business logic and common codebase targeting Android and iOS.
-- **[Android Gradle Plugin](https://developer.android.com/build)** (8.9.2): Modern Android build pipeline.
+- **[Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html)** (2.4.21): Shared business logic and common codebase targeting Android and iOS.
+- **[Android Gradle Plugin](https://developer.android.com/build)** (9.5.3): Modern Android build pipeline (Gradle 9.6.0, built-in Kotlin, Android-KMP library plugin).
 - **[Coroutines](https://github.com/Kotlin/kotlinx.coroutines)** + **[Flow](https://kotlin.github.io/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines.flow/)**: Asynchronous and reactive programming streams.
-- **[Koin Multiplatform](https://insert-koin.io/)** (4.1.1): Multiplatform dependency injection across common, Android, and iOS targets.
-- **[Hilt](https://dagger.dev/hilt/)** (2.56.2): Android dependency injection framework (KAPT).
-- **[Navigation3](https://developer.android.com/guide/navigation)** (1.1.7): Type-safe Compose navigation using Kotlin `@Serializable` data tokens.
+- **[Koin Multiplatform](https://insert-koin.io/)** (4.2.2): Multiplatform dependency injection across common, Android, and iOS targets.
+- **[Hilt](https://dagger.dev/hilt/)** (2.61): Android dependency injection framework (KSP 2.3.16).
+- **[Navigation3](https://developer.android.com/guide/navigation)** (1.2.2): Type-safe Compose navigation using Kotlin `@Serializable` data tokens.
 - **MVVM Architecture + Repository Pattern**: Separation of concerns between UI, Domain, and Data layers.
 
 ### UI & Styling (Design Engineering)
-- **[Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform/)** (1.7.3): Declarative multiplatform UI framework for Android and iOS (`:composeApp`).
-- **[Jetpack Compose](https://developer.android.com/jetpack/compose)** (BoM 2026.06.01): Modern declarative UI toolkit for Android (`:app`).
+- **[Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform/)** (1.13.0): Declarative multiplatform UI framework for Android and iOS (`:composeApp`).
+- **[Jetpack Compose](https://developer.android.com/jetpack/compose)** (BoM 2026.12.00): Modern declarative UI toolkit for Android (`:app`).
 - **[Wear OS Compose](https://developer.android.com/training/wearables/compose)** (1.6.2): Declarative watch UI toolkit via `androidx.wear.compose:compose-material3`, `androidx.wear.compose:compose-foundation`, and `androidx.wear.compose:compose-navigation` (`:wear`).
 - **[Wear OS Complications & Tiles](https://developer.android.com/training/wearables/complications)**: Watchface complication data source (`androidx.wear.watchface:watchface-complications-data-source-ktx:1.3.0`) and ProtoLayout Tile service (`androidx.wear.tiles:tiles:1.6.2`, `androidx.wear.protolayout:protolayout:1.4.2`) (`:wear`).
 - **[Android TV Compose](https://developer.android.com/training/tv)** (1.1.0): 10-foot widescreen TV UI toolkit via `androidx.tv:tv-material` (`:tv`).
@@ -111,14 +111,14 @@ Go to the [Releases](https://github.com/suryamudti/rafiq-android/releases) secti
 
 ### Data & Local Storage
 - **[Room Database KMP](https://developer.android.com/training/data-storage/room)** (2.8.5): SQLite object mapping library with Bundled SQLite Driver (`2.7.1`).
-- **[DataStore Preferences](https://developer.android.com/topic/libraries/architecture/datastore)** (1.2.1): Multiplatform type-safe key-value data storage.
+- **[DataStore Preferences](https://developer.android.com/topic/libraries/architecture/datastore)** (1.3.0): Multiplatform type-safe key-value data storage.
 
 ### Network & Media
-- **[Ktor Client](https://ktor.io/)** (3.3.5): Multiplatform asynchronous HTTP client (OkHttp engine on Android, Darwin on iOS) with `kotlinx.serialization` (`1.9.0`).
+- **[Ktor Client](https://ktor.io/)** (3.6.3): Multiplatform asynchronous HTTP client (OkHttp engine on Android, Darwin on iOS) with `kotlinx.serialization` (`1.13.0`).
 - **[Media3 ExoPlayer](https://developer.android.com/guide/topics/media/media3)** (1.11.2): Audio playback engine for streaming recitations.
 - **[Google Play Services Location](https://developers.google.com/android/reference/com/google/android/gms/location/package-summary)** (21.3.0): Fused location provider for nearby mosques.
 - **[MapLibre Native](https://maplibre.org/)** (13.8.1): MapLibre rendering with GeoJson clustering for nearby mosques (BSD-2, no API key/billing).
-- **[Firebase Crashlytics](https://firebase.google.com/docs/crashlytics)** (BoM 34.19.0): Crash reporting for release/staging builds.
+- **[Firebase Crashlytics](https://firebase.google.com/docs/crashlytics)** (BoM 35.3.0): Crash reporting for release/staging builds.
 - **[WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)** (2.11.2): Deferrable background task management for notifications.
 
 ---
@@ -250,7 +250,7 @@ The `:tv` module delivers a standalone 10-foot **Masjid & Home Ambient Display**
 ### Prerequisites
 - **Android Studio** Ladybug (2024.2+) or newer
 - **JDK**: 17+
-- **Android SDK**: 36 (minSdk 23, targetSdk 36)
+- **Android SDK**: 37.1 (minSdk 24, targetSdk 36)
 - **Xcode** (for iOS build): 15+ (macOS runner)
 - **Environment**: Set `JAVA_HOME` pointing to JDK / Android Studio JBR.
 
@@ -291,8 +291,8 @@ adb -s <tv_device_id> install -r tv\build\outputs\apk\debug\tv-debug.apk
 ### Running Tests
 
 ```powershell
-.\gradlew testDebugUnitTest              # Run multi-module unit tests (JVM / Android)
-.\gradlew :composeApp:testDebugUnitTest      # Run Compose Multiplatform tests
+.\gradlew testDebugUnitTest testAndroidHostTest  # Run Android & KMP host unit tests
+.\gradlew :composeApp:testAndroidHostTest    # Run Compose Multiplatform tests
 .\gradlew :wear:testDebugUnitTest            # Run Wear OS module unit tests
 .\gradlew :tv:testDebugUnitTest              # Run Android TV module unit tests
 .\gradlew lintDebug                          # Run Android Lint across all modules

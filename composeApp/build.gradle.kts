@@ -1,16 +1,24 @@
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    alias(libs.plugins.android.library)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
-    androidTarget {
-        compilerOptions {
-            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    android {
+        namespace = "com.smiledev.rafiq_quran.ui"
+        compileSdk {
+            version = release(37) {
+                minorApiLevel = 1
+            }
         }
+        minSdk = 24
+        androidResources {
+            enable = true
+        }
+        withHostTest {}
     }
     listOf(
         iosArm64(),
@@ -57,16 +65,4 @@ kotlin {
 
 compose.resources {
     packageOfResClass = "com.smiledev.rafiq_quran.ui.generated.resources"
-}
-
-android {
-    namespace = "com.smiledev.rafiq_quran.ui"
-    compileSdk = 36
-    defaultConfig {
-        minSdk = 23
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
 }

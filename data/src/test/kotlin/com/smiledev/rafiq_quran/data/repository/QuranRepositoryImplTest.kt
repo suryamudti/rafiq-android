@@ -38,7 +38,7 @@ class QuranRepositoryImplTest {
     @Before
     fun setUp() {
         every { context.assets } returns assetManager
-        tempRoot = createTempDir()
+        tempRoot = kotlin.io.path.createTempDirectory().toFile()
         every { context.filesDir } returns tempRoot
         every { databaseCopier.copyAndVerifyTranslationDb(any()) } returns true
         every { assetManager.open("quran-data/quran-metadata.json") } returns
