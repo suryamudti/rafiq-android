@@ -170,11 +170,4 @@ dependencies {
 
   // Google Play Services
   implementation(libs.play.services.location)
-
-  // DI needs direct access to OkHttp/Retrofit/Gson for AppModule providers
-  implementation(libs.okhttp)
-  implementation(libs.okhttp.logging.interceptor)
-  implementation(libs.retrofit)
-  implementation(libs.converter.gson)
-  implementation(libs.gson)
 }

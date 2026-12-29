@@ -1,17 +1,16 @@
 package com.smiledev.rafiq_quran.data.repository
 
 import android.content.Context
-import com.google.gson.Gson
-import com.google.gson.annotations.SerializedName
-import com.google.gson.reflect.TypeToken
 import com.smiledev.rafiq_quran.core.AppError
 import com.smiledev.rafiq_quran.core.Result
 import com.smiledev.rafiq_quran.data.asSuccess
+import com.smiledev.rafiq_quran.data.remote.ktor.KtorClientFactory
 import com.smiledev.rafiq_quran.domain.model.PrayerGuidanceCategory
 import com.smiledev.rafiq_quran.domain.model.PrayerGuidanceItem
 import com.smiledev.rafiq_quran.domain.model.PrayerStep
 import com.smiledev.rafiq_quran.domain.repository.PrayerGuidanceRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.serialization.Serializable
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -19,16 +18,15 @@ import javax.inject.Singleton
 class PrayerGuidanceRepositoryImpl @Inject constructor(
     @ApplicationContext private val context: Context
 ) : PrayerGuidanceRepository {
-    private val gson = Gson()
+    private val jsonParser = KtorClientFactory.defaultJson
     private var cachedItems: List<PrayerGuidanceItem>? = null
 
     override fun getGuidanceList(): Result<List<PrayerGuidanceItem>, AppError> {
         cachedItems?.let { return it.asSuccess() }
         return try {
             val json = context.assets.open("quran-data/prayer_guidance.json").bufferedReader().use { it.readText() }
-            val type = object : TypeToken<List<PrayerGuidanceRaw>>() {}.type
-            val raw: List<PrayerGuidanceRaw>? = gson.fromJson(json, type)
-            val items = raw?.map { it.toDomain() } ?: emptyList()
+            val raw: List<PrayerGuidanceRaw> = jsonParser.decodeFromString(json)
+            val items = raw.map { it.toDomain() }
             cachedItems = items
             items.asSuccess()
         } catch (e: Throwable) {
@@ -51,27 +49,28 @@ class PrayerGuidanceRepositoryImpl @Inject constructor(
     }
 }
 
+@Serializable
 internal data class PrayerGuidanceRaw(
-    @SerializedName("id") val id: String?,
-    @SerializedName("nameEn") val nameEn: String?,
-    @SerializedName("nameId") val nameId: String?,
-    @SerializedName("nameArabic") val nameArabic: String?,
-    @SerializedName("category") val category: String?,
-    @SerializedName("rakaat") val rakaat: Int?,
-    @SerializedName("descriptionEn") val descriptionEn: String?,
-    @SerializedName("descriptionId") val descriptionId: String?,
-    @SerializedName("niyyahArabic") val niyyahArabic: String?,
-    @SerializedName("niyyahTransliteration") val niyyahTransliteration: String?,
-    @SerializedName("niyyahTranslationEn") val niyyahTranslationEn: String?,
-    @SerializedName("niyyahTranslationId") val niyyahTranslationId: String?,
-    @SerializedName("hadithReference") val hadithReference: String?,
-    @SerializedName("surahReference") val surahReference: String?,
-    @SerializedName("dalilArabic") val dalilArabic: String?,
-    @SerializedName("dalilTranslationEn") val dalilTranslationEn: String?,
-    @SerializedName("dalilTranslationId") val dalilTranslationId: String?,
-    @SerializedName("steps") val steps: List<PrayerStepRaw>?,
-    @SerializedName("tipsEn") val tipsEn: List<String>?,
-    @SerializedName("tipsId") val tipsId: List<String>?
+    val id: String? = null,
+    val nameEn: String? = null,
+    val nameId: String? = null,
+    val nameArabic: String? = null,
+    val category: String? = null,
+    val rakaat: Int? = null,
+    val descriptionEn: String? = null,
+    val descriptionId: String? = null,
+    val niyyahArabic: String? = null,
+    val niyyahTransliteration: String? = null,
+    val niyyahTranslationEn: String? = null,
+    val niyyahTranslationId: String? = null,
+    val hadithReference: String? = null,
+    val surahReference: String? = null,
+    val dalilArabic: String? = null,
+    val dalilTranslationEn: String? = null,
+    val dalilTranslationId: String? = null,
+    val steps: List<PrayerStepRaw>? = null,
+    val tipsEn: List<String>? = null,
+    val tipsId: List<String>? = null
 ) {
     fun toDomain(): PrayerGuidanceItem {
         val cat = try {
@@ -104,18 +103,19 @@ internal data class PrayerGuidanceRaw(
     }
 }
 
+@Serializable
 internal data class PrayerStepRaw(
-    @SerializedName("order") val order: Int?,
-    @SerializedName("titleEn") val titleEn: String?,
-    @SerializedName("titleId") val titleId: String?,
-    @SerializedName("descriptionEn") val descriptionEn: String?,
-    @SerializedName("descriptionId") val descriptionId: String?,
-    @SerializedName("arabic") val arabic: String?,
-    @SerializedName("transliteration") val transliteration: String?,
-    @SerializedName("translationEn") val translationEn: String?,
-    @SerializedName("translationId") val translationId: String?,
-    @SerializedName("hadithReference") val hadithReference: String?,
-    @SerializedName("surahReference") val surahReference: String?
+    val order: Int? = null,
+    val titleEn: String? = null,
+    val titleId: String? = null,
+    val descriptionEn: String? = null,
+    val descriptionId: String? = null,
+    val arabic: String? = null,
+    val transliteration: String? = null,
+    val translationEn: String? = null,
+    val translationId: String? = null,
+    val hadithReference: String? = null,
+    val surahReference: String? = null
 ) {
     fun toDomain(): PrayerStep {
         return PrayerStep(

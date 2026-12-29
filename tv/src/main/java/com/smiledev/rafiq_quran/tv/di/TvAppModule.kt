@@ -6,6 +6,8 @@ import com.smiledev.rafiq_quran.core.DispatcherProvider
 import com.smiledev.rafiq_quran.data.preferences.PreferencesManager
 import com.smiledev.rafiq_quran.data.remote.AladhanApi
 import com.smiledev.rafiq_quran.data.remote.AladhanApiService
+import com.smiledev.rafiq_quran.data.remote.ktor.KtorAladhanApiService
+import com.smiledev.rafiq_quran.data.remote.ktor.KtorClientFactory
 import com.smiledev.rafiq_quran.data.repository.PrayerTimesRepositoryImpl
 import com.smiledev.rafiq_quran.domain.repository.PrayerTimesRepository
 import com.smiledev.rafiq_quran.domain.usecase.GetPrayerTimesUseCase
@@ -15,11 +17,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import java.util.concurrent.TimeUnit
+import io.ktor.client.HttpClient
 import javax.inject.Singleton
 
 @Module
@@ -46,37 +44,19 @@ object TvAppModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(@ApplicationContext context: Context): OkHttpClient {
+    fun provideHttpClient(@ApplicationContext context: Context): HttpClient {
         val isDebuggable = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        return OkHttpClient.Builder()
-            .connectTimeout(20, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .writeTimeout(20, TimeUnit.SECONDS)
-            .addInterceptor { chain ->
-                val request = chain.request().newBuilder()
-                    .header("User-Agent", "RafiqTvApp/1.0 (Android TV Masjid Ambient Display)")
-                    .build()
-                chain.proceed(request)
-            }
-            .apply {
-                if (isDebuggable) {
-                    addInterceptor(HttpLoggingInterceptor().apply {
-                        level = HttpLoggingInterceptor.Level.BASIC
-                    })
-                }
-            }
-            .build()
+        return KtorClientFactory.createDefaultHttpClient(
+            timeoutMs = 20_000L,
+            enableLogging = isDebuggable,
+            userAgent = "RafiqTvApp/1.0 (Android TV Masjid Ambient Display)"
+        )
     }
 
     @Provides
     @Singleton
-    fun provideAladhanApiService(client: OkHttpClient): AladhanApiService {
-        return Retrofit.Builder()
-            .baseUrl("https://api.aladhan.com/")
-            .client(client)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(AladhanApiService::class.java)
+    fun provideAladhanApiService(client: HttpClient): AladhanApiService {
+        return KtorAladhanApiService(client = client)
     }
 
     @Provides

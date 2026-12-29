@@ -51,17 +51,8 @@ dependencies {
     implementation(libs.room.ktx)
     kapt(libs.room.compiler)
 
-    // Retrofit & OkHttp
-    implementation(libs.retrofit)
-    implementation(libs.converter.gson)
-    implementation(libs.okhttp)
-    implementation(libs.okhttp.logging.interceptor)
-
     // DataStore
     implementation(libs.datastore.preferences)
-
-    // Gson
-    implementation(libs.gson)
 
     // Google Play Services Location
     implementation(libs.play.services.location)

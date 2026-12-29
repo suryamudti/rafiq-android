@@ -8,7 +8,7 @@ import io.ktor.client.request.get
 
 class KtorMetalPriceApiService(
     private val client: HttpClient,
-    private val baseUrl: String = "https://api.gold-api.com/"
+    private val baseUrl: String = "https://api.metals.live/"
 ) : MetalPriceApiService {
 
     override suspend fun getGoldPrice(): List<MetalSpotPrice> {

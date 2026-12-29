@@ -114,9 +114,7 @@ Go to the [Releases](https://github.com/suryamudti/rafiq-android/releases) secti
 - **[DataStore Preferences](https://developer.android.com/topic/libraries/architecture/datastore)** (1.2.1): Multiplatform type-safe key-value data storage.
 
 ### Network & Media
-- **[Ktor Client](https://ktor.io/)** (3.3.5): Multiplatform asynchronous HTTP client with `kotlinx.serialization` (`1.9.0`).
-- **[Retrofit](https://github.com/square/retrofit) (3.0.0) & Gson (2.15.0)**: Type-safe REST clients for Prayer Times, Tafsir, and Metals spot prices.
-- **[OkHttp](https://square.github.io/okhttp/)** (5.4.0): HTTP client with logging interceptor.
+- **[Ktor Client](https://ktor.io/)** (3.3.5): Multiplatform asynchronous HTTP client (OkHttp engine on Android, Darwin on iOS) with `kotlinx.serialization` (`1.9.0`).
 - **[Media3 ExoPlayer](https://developer.android.com/guide/topics/media/media3)** (1.11.2): Audio playback engine for streaming recitations.
 - **[Google Play Services Location](https://developers.google.com/android/reference/com/google/android/gms/location/package-summary)** (21.3.0): Fused location provider for nearby mosques.
 - **[MapLibre Native](https://maplibre.org/)** (13.8.1): MapLibre rendering with GeoJson clustering for nearby mosques (BSD-2, no API key/billing).
@@ -137,7 +135,7 @@ rafiq-android/
 ├── :wear         # Wear OS standalone app (Prayer Times, Watchface Complications & Tile, Al-Qur'an reader, Qibla Compass)
 ├── :tv           # Android TV standalone app (Masjid & Home 10-foot Ambient Display, Live Prayer Countdown, Adhan Alerts)
 ├── :composeApp   # Multiplatform UI & Platform bridges (Compose Multiplatform, shared components, iOS entry point)
-├── :data         # Data layer (Room DAOs, Databases, Ktor/Retrofit APIs, DataStore, Repository Impls)
+├── :data         # Data layer (Room DAOs, Databases, Ktor APIs, DataStore, Repository Impls)
 ├── :domain       # Pure Kotlin Multiplatform domain layer (Repository interfaces, Use cases, Domain models)
 ├── :core         # Pure Kotlin Multiplatform core layer (Result pattern, AppError, DispatcherProvider, DatabaseCopier)
 └── iosApp/       # Native iOS application wrapper (SwiftUI lifecycle, AppDelegate, Info.plist)
@@ -189,7 +187,7 @@ graph TD
     subgraph Data ["Data Layer (:data - KMP)"]
         Data_RepoImpl["Repository Implementations"]
         Data_Room["Room KMP Local Databases"]
-        Data_Network["Ktor / Retrofit Remote APIs"]
+        Data_Network["Ktor Remote APIs"]
         Data_Store["DataStore KMP Preferences"]
 
         Domain_Repo -.->|"implements"| Data_RepoImpl

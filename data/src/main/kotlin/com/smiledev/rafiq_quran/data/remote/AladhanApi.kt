@@ -1,9 +1,6 @@
 package com.smiledev.rafiq_quran.data.remote
 
 import kotlinx.serialization.Serializable
-import retrofit2.http.GET
-import retrofit2.http.Path
-import retrofit2.http.Query
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -49,12 +46,11 @@ data class PrayerTimesResponse(
 )
 
 interface AladhanApiService {
-    @GET("v1/timings/{date}")
     suspend fun getTimings(
-        @Path("date") date: String,
-        @Query("latitude") latitude: Double,
-        @Query("longitude") longitude: Double,
-        @Query("method") method: Int = 20
+        date: String,
+        latitude: Double,
+        longitude: Double,
+        method: Int = 20
     ): PrayerTimesResponse
 }
 

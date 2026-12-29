@@ -1,5 +1,8 @@
 package com.smiledev.rafiq_quran.domain.model
 
+import kotlinx.serialization.Serializable
+
+@Serializable
 data class PrayerTimings(
     val imsak: String,
     val fajr: String,
@@ -10,6 +13,7 @@ data class PrayerTimings(
     val isha: String
 )
 
+@Serializable
 data class PrayerTimesData(
     val timings: PrayerTimings,
     val hijriDate: String? = null

@@ -1,8 +1,6 @@
 package com.smiledev.rafiq_quran.data.remote
 
 import kotlinx.serialization.Serializable
-import retrofit2.http.GET
-import retrofit2.http.Path
 
 @Serializable
 data class EQuranTafsirEntry(
@@ -27,6 +25,5 @@ data class EQuranTafsirResponse(
 )
 
 interface EQuranApiService {
-    @GET("api/v2/tafsir/{surah}")
-    suspend fun getTafsir(@Path("surah") surah: Int): EQuranTafsirResponse
+    suspend fun getTafsir(surah: Int): EQuranTafsirResponse
 }

@@ -1,9 +1,6 @@
 package com.smiledev.rafiq_quran.data.remote
 
 import kotlinx.serialization.Serializable
-import retrofit2.http.Field
-import retrofit2.http.FormUrlEncoded
-import retrofit2.http.POST
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -29,9 +26,7 @@ data class OverpassResponse(
 )
 
 interface OverpassApiService {
-    @FormUrlEncoded
-    @POST("interpreter")
-    suspend fun query(@Field("data") query: String): OverpassResponse
+    suspend fun query(query: String): OverpassResponse
 }
 
 @Singleton
