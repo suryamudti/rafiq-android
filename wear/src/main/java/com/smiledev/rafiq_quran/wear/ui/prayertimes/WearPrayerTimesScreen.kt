@@ -43,18 +43,15 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.items
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.Card
-import androidx.wear.compose.material.CardDefaults
-import androidx.wear.compose.material.ChipDefaults
-import androidx.wear.compose.material.CircularProgressIndicator
-import androidx.wear.compose.material.CompactChip
-import androidx.wear.compose.material.Icon
-import androidx.wear.compose.material.PositionIndicator
-import androidx.wear.compose.material.Scaffold
-import androidx.wear.compose.material.Text
-import androidx.wear.compose.material.TimeText
-import androidx.wear.compose.material.Vignette
-import androidx.wear.compose.material.VignettePosition
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.Card
+import androidx.wear.compose.material3.CardDefaults
+import androidx.wear.compose.material3.CircularProgressIndicator
+import androidx.wear.compose.material3.CompactButton
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.ProgressIndicatorDefaults
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Text
 import com.smiledev.rafiq_quran.core.displayMessage
 import com.smiledev.rafiq_quran.wear.R
 import com.smiledev.rafiq_quran.wear.theme.WearColors
@@ -103,10 +100,8 @@ fun WearPrayerTimesScreen(
         }
     }
 
-    Scaffold(
-        timeText = { TimeText() },
-        vignette = { Vignette(vignettePosition = VignettePosition.TopAndBottom) },
-        positionIndicator = { PositionIndicator(scalingLazyListState = listState) },
+    ScreenScaffold(
+        scrollState = listState,
         modifier = Modifier
             .fillMaxSize()
             .background(WearColors.DeepNavy)
@@ -130,9 +125,9 @@ fun WearPrayerTimesScreen(
             item {
                 Card(
                     onClick = { viewModel.toggleNotifications() },
-                    backgroundPainter = CardDefaults.cardBackgroundPainter(
-                        startBackgroundColor = WearColors.SurfaceCard,
-                        endBackgroundColor = WearColors.SurfaceDark
+                    colors = CardDefaults.cardColors(
+                        containerColor = WearColors.SurfaceCard,
+                        contentColor = WearColors.TextPrimary
                     ),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -273,15 +268,15 @@ fun WearPrayerTimesScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        CompactChip(
+                        CompactButton(
                             onClick = { viewModel.goToPreviousDay() },
                             label = { Text(stringResource(R.string.wear_prev_day), fontSize = 10.sp, maxLines = 1) },
-                            colors = ChipDefaults.chipColors(
-                                backgroundColor = WearColors.SurfaceDark,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = WearColors.SurfaceDark,
                                 contentColor = WearColors.TextPrimary
                             )
                         )
-                        CompactChip(
+                        CompactButton(
                             onClick = { viewModel.goToToday() },
                             label = {
                                 Text(
@@ -291,16 +286,16 @@ fun WearPrayerTimesScreen(
                                     maxLines = 1
                                 )
                             },
-                            colors = ChipDefaults.chipColors(
-                                backgroundColor = if (state.isToday) WearColors.TealPrimary else WearColors.SurfaceDark,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (state.isToday) WearColors.TealPrimary else WearColors.SurfaceDark,
                                 contentColor = if (state.isToday) Color.Black else WearColors.TextPrimary
                             )
                         )
-                        CompactChip(
+                        CompactButton(
                             onClick = { viewModel.goToNextDay() },
                             label = { Text(stringResource(R.string.wear_next_day), fontSize = 10.sp, maxLines = 1) },
-                            colors = ChipDefaults.chipColors(
-                                backgroundColor = WearColors.SurfaceDark,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = WearColors.SurfaceDark,
                                 contentColor = WearColors.TextPrimary
                             )
                         )
@@ -322,8 +317,10 @@ fun WearPrayerTimesScreen(
                         modifier = Modifier
                             .padding(vertical = 10.dp)
                             .size(26.dp),
-                        indicatorColor = WearColors.TealBright,
-                        trackColor = WearColors.SurfaceCard
+                        colors = ProgressIndicatorDefaults.colors(
+                            indicatorColor = WearColors.TealBright,
+                            trackColor = WearColors.SurfaceCard
+                        )
                     )
                 }
             }
@@ -347,11 +344,11 @@ fun WearPrayerTimesScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Spacer(modifier = Modifier.height(4.dp))
-                        CompactChip(
+                        CompactButton(
                             onClick = { viewModel.loadPrayerTimes(forceRefresh = true) },
                             label = { Text(stringResource(R.string.wear_retry), fontSize = 10.sp) },
-                            colors = ChipDefaults.chipColors(
-                                backgroundColor = WearColors.TealPrimary,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = WearColors.TealPrimary,
                                 contentColor = Color.Black
                             )
                         )
@@ -372,7 +369,7 @@ fun WearPrayerTimesScreen(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.padding(top = 4.dp)
                     ) {
-                        CompactChip(
+                        CompactButton(
                             onClick = onUpdateGpsClick,
                             icon = {
                                 Icon(
@@ -395,12 +392,12 @@ fun WearPrayerTimesScreen(
                                     maxLines = 1
                                 )
                             },
-                            colors = ChipDefaults.chipColors(
-                                backgroundColor = WearColors.SurfaceDark,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = WearColors.SurfaceDark,
                                 contentColor = WearColors.TextPrimary
                             )
                         )
-                        CompactChip(
+                        CompactButton(
                             onClick = onNavigateWatchfaceWidget,
                             icon = {
                                 Icon(
@@ -417,8 +414,8 @@ fun WearPrayerTimesScreen(
                                     maxLines = 1
                                 )
                             },
-                            colors = ChipDefaults.chipColors(
-                                backgroundColor = WearColors.SurfaceDark,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = WearColors.SurfaceDark,
                                 contentColor = WearColors.TextPrimary
                             )
                         )

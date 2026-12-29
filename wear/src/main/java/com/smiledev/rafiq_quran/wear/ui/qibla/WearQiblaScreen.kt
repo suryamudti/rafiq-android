@@ -52,9 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.wear.compose.material.Scaffold
-import androidx.wear.compose.material.Text
-import androidx.wear.compose.material.TimeText
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Text
 import com.smiledev.rafiq_quran.wear.BuildConfig
 import com.smiledev.rafiq_quran.wear.R
 import com.smiledev.rafiq_quran.wear.theme.WearColors
@@ -190,8 +189,7 @@ fun WearQiblaScreen(
         else -> stringResource(R.string.wear_turn_left, abs(angleDiff).roundToInt())
     }
 
-    Scaffold(
-        timeText = { TimeText() },
+    ScreenScaffold(
         modifier = Modifier
             .fillMaxSize()
             .background(WearColors.DeepNavy)

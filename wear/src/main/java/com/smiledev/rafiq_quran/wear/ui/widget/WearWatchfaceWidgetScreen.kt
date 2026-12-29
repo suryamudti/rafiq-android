@@ -37,17 +37,13 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.Card
-import androidx.wear.compose.material.CardDefaults
-import androidx.wear.compose.material.ChipDefaults
-import androidx.wear.compose.material.CompactChip
-import androidx.wear.compose.material.Icon
-import androidx.wear.compose.material.PositionIndicator
-import androidx.wear.compose.material.Scaffold
-import androidx.wear.compose.material.Text
-import androidx.wear.compose.material.TimeText
-import androidx.wear.compose.material.Vignette
-import androidx.wear.compose.material.VignettePosition
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.Card
+import androidx.wear.compose.material3.CardDefaults
+import androidx.wear.compose.material3.CompactButton
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Text
 import com.smiledev.rafiq_quran.wear.R
 import com.smiledev.rafiq_quran.wear.theme.WearColors
 import com.smiledev.rafiq_quran.wear.ui.components.wearRotaryScroll
@@ -73,10 +69,8 @@ fun WearWatchfaceWidgetScreen(
         fallbackSnapshot.iconResId
     }
 
-    Scaffold(
-        timeText = { TimeText() },
-        vignette = { Vignette(vignettePosition = VignettePosition.TopAndBottom) },
-        positionIndicator = { PositionIndicator(scalingLazyListState = listState) },
+    ScreenScaffold(
+        scrollState = listState,
         modifier = Modifier
             .fillMaxSize()
             .background(WearColors.DeepNavy)
@@ -111,9 +105,9 @@ fun WearWatchfaceWidgetScreen(
             item {
                 Card(
                     onClick = onOpenPrayerTimes,
-                    backgroundPainter = CardDefaults.cardBackgroundPainter(
-                        startBackgroundColor = WearColors.SurfaceCard,
-                        endBackgroundColor = WearColors.SurfaceDark
+                    colors = CardDefaults.cardColors(
+                        containerColor = WearColors.SurfaceCard,
+                        contentColor = WearColors.TextPrimary
                     ),
                     shape = RoundedCornerShape(18.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -165,7 +159,7 @@ fun WearWatchfaceWidgetScreen(
 
             // Sync Watchface Button
             item {
-                CompactChip(
+                CompactButton(
                     onClick = {
                         viewModel.syncWatchfaceWidget()
                         syncedRecently = true
@@ -192,8 +186,8 @@ fun WearWatchfaceWidgetScreen(
                             maxLines = 1
                         )
                     },
-                    colors = ChipDefaults.chipColors(
-                        backgroundColor = if (syncedRecently) WearColors.TealPrimary else WearColors.SurfaceDark,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (syncedRecently) WearColors.TealPrimary else WearColors.SurfaceDark,
                         contentColor = if (syncedRecently) Color.Black else WearColors.TextPrimary
                     )
                 )

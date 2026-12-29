@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.wear.compose.material.Colors
-import androidx.wear.compose.material.MaterialTheme
+import androidx.wear.compose.material3.ColorScheme
+import androidx.wear.compose.material3.MaterialTheme
 import com.smiledev.rafiq_quran.wear.R
 
 object WearColors {
@@ -22,19 +22,25 @@ object WearColors {
     val ErrorRed = Color(0xFFEF5350)
 }
 
-private val WearColorPalette = Colors(
+private val WearColorScheme = ColorScheme(
     primary = WearColors.TealPrimary,
-    primaryVariant = WearColors.TealBright,
-    secondary = WearColors.GoldAccent,
-    secondaryVariant = WearColors.GoldSoft,
-    background = WearColors.DeepNavy,
-    surface = WearColors.SurfaceDark,
-    error = WearColors.ErrorRed,
+    primaryDim = WearColors.TealBright,
+    primaryContainer = WearColors.SurfaceCard,
     onPrimary = Color.Black,
+    onPrimaryContainer = WearColors.TextPrimary,
+    secondary = WearColors.GoldAccent,
+    secondaryDim = WearColors.GoldSoft,
+    secondaryContainer = WearColors.SurfaceDark,
     onSecondary = Color.Black,
+    onSecondaryContainer = WearColors.GoldAccent,
+    background = WearColors.DeepNavy,
     onBackground = WearColors.TextPrimary,
+    surfaceContainerLow = WearColors.SurfaceDark,
+    surfaceContainer = WearColors.SurfaceDark,
+    surfaceContainerHigh = WearColors.SurfaceCard,
     onSurface = WearColors.TextPrimary,
     onSurfaceVariant = WearColors.TextSecondary,
+    error = WearColors.ErrorRed,
     onError = Color.Black
 )
 
@@ -43,7 +49,7 @@ val WearArabicFontFamily = FontFamily(Font(R.font.me_quran))
 @Composable
 fun RafiqWearTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colors = WearColorPalette,
+        colorScheme = WearColorScheme,
         content = content
     )
 }
