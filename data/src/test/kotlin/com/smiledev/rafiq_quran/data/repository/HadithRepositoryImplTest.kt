@@ -28,7 +28,7 @@ class HadithRepositoryImplTest {
 
     @Before
     fun setUp() {
-        tempRoot = createTempDir()
+        tempRoot = kotlin.io.path.createTempDirectory().toFile()
         every { context.filesDir } returns tempRoot
         val dbDir = File(tempRoot, "databases").apply { mkdirs() }
         dbFile = File(dbDir, "hadiths_hadith.db")

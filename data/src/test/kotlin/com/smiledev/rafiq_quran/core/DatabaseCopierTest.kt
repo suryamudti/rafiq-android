@@ -1,4 +1,4 @@
-﻿package com.smiledev.rafiq_quran.core
+package com.smiledev.rafiq_quran.core
 
 import android.content.Context
 import android.content.res.AssetManager
@@ -25,7 +25,7 @@ class DatabaseCopierTest {
 
     @Before
     fun setUp() {
-        tempDir = createTempDir()
+        tempDir = kotlin.io.path.createTempDirectory().toFile()
         every { context.filesDir } returns tempDir
         every { context.assets } returns assetManager
         copier = DatabaseCopier(context)

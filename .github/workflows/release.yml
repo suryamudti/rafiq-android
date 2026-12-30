@@ -34,7 +34,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run Unit Tests
-        run: ./gradlew testDebug
+        run: ./gradlew testDebugUnitTest testAndroidHostTest
 
   build:
     name: Build & Release

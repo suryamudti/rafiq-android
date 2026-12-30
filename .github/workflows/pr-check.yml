@@ -30,7 +30,7 @@ jobs:
         run: ./gradlew assembleDebug
 
       - name: Run Unit Tests
-        run: ./gradlew testDebug
+        run: ./gradlew testDebugUnitTest testAndroidHostTest
 
       - name: Run Android Lint
         if: success() || failure()
