@@ -14,6 +14,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.compose.foundation.background
+import androidx.compose.ui.Modifier
+import androidx.wear.compose.material3.AppScaffold
+import com.smiledev.rafiq_quran.wear.theme.WearColors
 import com.smiledev.rafiq_quran.wear.location.WearLocationSync
 import com.smiledev.rafiq_quran.wear.navigation.WearNavigation
 import com.smiledev.rafiq_quran.wear.navigation.WearRoutes
@@ -64,11 +68,13 @@ class WearMainActivity : ComponentActivity() {
         requestStartupPermissions()
         setContent {
             RafiqWearTheme {
-                WearNavigation(
-                    startDestination = launchRoute,
-                    initialSuraNumber = launchSura,
-                    launchTrigger = launchTrigger
-                )
+                AppScaffold(modifier = Modifier.background(WearColors.DeepNavy)) {
+                    WearNavigation(
+                        startDestination = launchRoute,
+                        initialSuraNumber = launchSura,
+                        launchTrigger = launchTrigger
+                    )
+                }
             }
         }
     }

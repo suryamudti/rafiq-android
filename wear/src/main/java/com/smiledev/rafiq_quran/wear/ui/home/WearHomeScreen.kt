@@ -29,18 +29,14 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
-import androidx.wear.compose.material.Card
-import androidx.wear.compose.material.CardDefaults
-import androidx.wear.compose.material.Chip
-import androidx.wear.compose.material.ChipDefaults
-import androidx.wear.compose.material.Icon
-import androidx.wear.compose.material.MaterialTheme
-import androidx.wear.compose.material.PositionIndicator
-import androidx.wear.compose.material.Scaffold
-import androidx.wear.compose.material.Text
-import androidx.wear.compose.material.TimeText
-import androidx.wear.compose.material.Vignette
-import androidx.wear.compose.material.VignettePosition
+import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ButtonDefaults
+import androidx.wear.compose.material3.Card
+import androidx.wear.compose.material3.CardDefaults
+import androidx.wear.compose.material3.Icon
+import androidx.wear.compose.material3.MaterialTheme
+import androidx.wear.compose.material3.ScreenScaffold
+import androidx.wear.compose.material3.Text
 import com.smiledev.rafiq_quran.wear.R
 import com.smiledev.rafiq_quran.wear.theme.WearColors
 import com.smiledev.rafiq_quran.wear.ui.components.wearRotaryScroll
@@ -57,10 +53,8 @@ fun WearHomeScreen(
     val prayerState by prayerViewModel.uiState.collectAsState()
     val listState = rememberScalingLazyListState(initialCenterItemIndex = 0)
 
-    Scaffold(
-        timeText = { TimeText() },
-        vignette = { Vignette(vignettePosition = VignettePosition.TopAndBottom) },
-        positionIndicator = { PositionIndicator(scalingLazyListState = listState) },
+    ScreenScaffold(
+        scrollState = listState,
         modifier = Modifier
             .fillMaxSize()
             .background(WearColors.DeepNavy)
@@ -109,9 +103,9 @@ fun WearHomeScreen(
             item {
                 Card(
                     onClick = onNavigatePrayerTimes,
-                    backgroundPainter = CardDefaults.cardBackgroundPainter(
-                        startBackgroundColor = WearColors.SurfaceCard,
-                        endBackgroundColor = WearColors.SurfaceDark
+                    colors = CardDefaults.cardColors(
+                        containerColor = WearColors.SurfaceCard,
+                        contentColor = WearColors.TextPrimary
                     ),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth()
@@ -159,7 +153,7 @@ fun WearHomeScreen(
             }
 
             item {
-                WearFeatureChip(
+                WearFeatureButton(
                     title = stringResource(R.string.wear_prayer_times),
                     subtitle = "${prayerState.cityName} • ${prayerState.calculationMethodName}",
                     iconRes = R.drawable.ic_prayer_times,
@@ -169,7 +163,7 @@ fun WearHomeScreen(
             }
 
             item {
-                WearFeatureChip(
+                WearFeatureButton(
                     title = stringResource(R.string.wear_quran),
                     subtitle = stringResource(R.string.wear_quran_subtitle),
                     iconRes = R.drawable.ic_quran,
@@ -179,7 +173,7 @@ fun WearHomeScreen(
             }
 
             item {
-                WearFeatureChip(
+                WearFeatureButton(
                     title = stringResource(R.string.wear_qibla),
                     subtitle = stringResource(R.string.wear_qibla_subtitle),
                     iconRes = R.drawable.ic_qibla,
@@ -189,7 +183,7 @@ fun WearHomeScreen(
             }
 
             item {
-                WearFeatureChip(
+                WearFeatureButton(
                     title = stringResource(R.string.wear_watchface_widget),
                     subtitle = stringResource(R.string.wear_watchface_widget_subtitle),
                     iconRes = R.drawable.ic_prayer_times,
@@ -202,14 +196,14 @@ fun WearHomeScreen(
 }
 
 @Composable
-private fun WearFeatureChip(
+private fun WearFeatureButton(
     title: String,
     subtitle: String,
     @DrawableRes iconRes: Int,
     accentColor: Color,
     onClick: () -> Unit
 ) {
-    Chip(
+    Button(
         modifier = Modifier.fillMaxWidth(),
         onClick = onClick,
         label = {
@@ -239,9 +233,10 @@ private fun WearFeatureChip(
                 modifier = Modifier.size(20.dp)
             )
         },
-        colors = ChipDefaults.chipColors(
-            backgroundColor = WearColors.SurfaceDark,
-            contentColor = MaterialTheme.colors.onSurface
+        colors = ButtonDefaults.buttonColors(
+            containerColor = WearColors.SurfaceDark,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            secondaryContentColor = WearColors.TextSecondary
         )
     )
 }

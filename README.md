@@ -102,7 +102,7 @@ Go to the [Releases](https://github.com/suryamudti/rafiq-android/releases) secti
 ### UI & Styling (Design Engineering)
 - **[Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform/)** (1.7.3): Declarative multiplatform UI framework for Android and iOS (`:composeApp`).
 - **[Jetpack Compose](https://developer.android.com/jetpack/compose)** (BoM 2026.06.01): Modern declarative UI toolkit for Android (`:app`).
-- **[Wear OS Compose](https://developer.android.com/training/wearables/compose)** (1.6.2): Declarative watch UI toolkit via `androidx.wear.compose:compose-material`, `androidx.wear.compose:compose-foundation`, and `androidx.wear.compose:compose-navigation` (`:wear`).
+- **[Wear OS Compose](https://developer.android.com/training/wearables/compose)** (1.6.2): Declarative watch UI toolkit via `androidx.wear.compose:compose-material3`, `androidx.wear.compose:compose-foundation`, and `androidx.wear.compose:compose-navigation` (`:wear`).
 - **[Wear OS Complications & Tiles](https://developer.android.com/training/wearables/complications)**: Watchface complication data source (`androidx.wear.watchface:watchface-complications-data-source-ktx:1.3.0`) and ProtoLayout Tile service (`androidx.wear.tiles:tiles:1.6.2`, `androidx.wear.protolayout:protolayout:1.4.2`) (`:wear`).
 - **[Android TV Compose](https://developer.android.com/training/tv)** (1.1.0): 10-foot widescreen TV UI toolkit via `androidx.tv:tv-material` (`:tv`).
 - **[Material Design 3](https://m3.material.io/)**: Modern design system, dynamic color schemes, and Islamic emerald & gold palette.
