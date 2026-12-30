@@ -111,15 +111,15 @@ Go to the [Releases](https://github.com/suryamudti/rafiq-android/releases) secti
 
 ### Data & Local Storage
 - **[Room Database KMP](https://developer.android.com/training/data-storage/room)** (2.8.5): SQLite object mapping library with Bundled SQLite Driver (`2.7.1`).
-- **[DataStore Preferences](https://developer.android.com/topic/libraries/architecture/datastore)** (1.1.1): Multiplatform type-safe key-value data storage.
+- **[DataStore Preferences](https://developer.android.com/topic/libraries/architecture/datastore)** (1.2.1): Multiplatform type-safe key-value data storage.
 
 ### Network & Media
-- **[Ktor Client](https://ktor.io/)** (3.2.3): Multiplatform asynchronous HTTP client with `kotlinx.serialization` (`1.8.1`).
+- **[Ktor Client](https://ktor.io/)** (3.3.5): Multiplatform asynchronous HTTP client with `kotlinx.serialization` (`1.9.0`).
 - **[Retrofit](https://github.com/square/retrofit) (3.0.0) & Gson (2.15.0)**: Type-safe REST clients for Prayer Times, Tafsir, and Metals spot prices.
 - **[OkHttp](https://square.github.io/okhttp/)** (5.4.0): HTTP client with logging interceptor.
-- **[Media3 ExoPlayer](https://developer.android.com/guide/topics/media/media3)** (1.11.1): Audio playback engine for streaming recitations.
+- **[Media3 ExoPlayer](https://developer.android.com/guide/topics/media/media3)** (1.11.2): Audio playback engine for streaming recitations.
 - **[Google Play Services Location](https://developers.google.com/android/reference/com/google/android/gms/location/package-summary)** (21.3.0): Fused location provider for nearby mosques.
-- **[MapLibre Native](https://maplibre.org/)** (13.8.0): MapLibre rendering with GeoJson clustering for nearby mosques (BSD-2, no API key/billing).
+- **[MapLibre Native](https://maplibre.org/)** (13.8.1): MapLibre rendering with GeoJson clustering for nearby mosques (BSD-2, no API key/billing).
 - **[Firebase Crashlytics](https://firebase.google.com/docs/crashlytics)** (BoM 34.19.0): Crash reporting for release/staging builds.
 - **[WorkManager](https://developer.android.com/topic/libraries/architecture/workmanager)** (2.11.2): Deferrable background task management for notifications.
 
