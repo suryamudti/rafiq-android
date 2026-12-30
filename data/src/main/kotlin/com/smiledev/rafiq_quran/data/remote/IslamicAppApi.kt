@@ -1,9 +1,6 @@
 package com.smiledev.rafiq_quran.data.remote
 
 import kotlinx.serialization.Serializable
-import retrofit2.http.GET
-import retrofit2.http.Path
-import retrofit2.http.Query
 
 @Serializable
 data class IslamicAppTafsirEntry(
@@ -31,10 +28,9 @@ data class IslamicAppResponse(
 )
 
 interface IslamicAppApiService {
-    @GET("v1/verses/by_key/{sura}:{aya}")
     suspend fun getVerseWithTafsir(
-        @Path("sura") sura: Int,
-        @Path("aya") aya: Int,
-        @Query("tafsirs") tafsirs: String = "en-tafisr-ibn-kathir"
+        sura: Int,
+        aya: Int,
+        tafsirs: String = "en-tafisr-ibn-kathir"
     ): IslamicAppResponse
 }

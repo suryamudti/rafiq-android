@@ -97,12 +97,8 @@ dependencies {
     kapt(libs.hilt.compiler)
     implementation(libs.hilt.navigation.compose)
 
-    // Networking for DI
-    implementation(libs.okhttp)
-    implementation(libs.okhttp.logging.interceptor)
-    implementation(libs.retrofit)
-    implementation(libs.converter.gson)
-    implementation(libs.gson)
+    // Networking for DI (Ktor)
+    implementation(libs.ktor.client.core)
 
     // WorkManager for prayer notifications & Adhan scheduling
     implementation(libs.work.runtime.ktx)

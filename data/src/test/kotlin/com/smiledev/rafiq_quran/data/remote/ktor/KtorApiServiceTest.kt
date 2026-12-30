@@ -108,7 +108,7 @@ class KtorApiServiceTest {
                 json(KtorClientFactory.defaultJson)
             }
         }
-        val api = KtorMetalPriceApiService(client, baseUrl = "https://api.gold-api.com/")
+        val api = KtorMetalPriceApiService(client, baseUrl = "https://api.metals.live/")
         val gold = api.getGoldPrice()
         assertEquals(1, gold.size)
         assertEquals(2000.0, gold[0].price, 0.001)

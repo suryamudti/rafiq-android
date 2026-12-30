@@ -9,25 +9,12 @@
 -keep @androidx.room.Entity class *
 -dontwarn androidx.room.paging.**
 
-# Retrofit / Gson
+# Ktor / OkHttp engine
 -keepattributes Signature, InnerClasses, EnclosingMethod
 -keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
--keepclassmembers,allowshrinking,allowobfuscation interface * {
-    @retrofit2.http.* <methods>;
-}
 -dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
 -dontwarn javax.annotation.**
 -dontwarn kotlin.Unit
--dontwarn retrofit2.KotlinExtensions
--dontwarn retrofit2.KotlinExtensions$*
-
-# Gson specific
--keepclassmembers class * {
-    @com.google.gson.annotations.SerializedName <fields>;
-}
--keepclassmembers,allowobfuscation class * { @com.google.gson.annotations.SerializedName <fields>; }
-
-# OkHttp
 -dontwarn okhttp3.**
 -dontwarn okio.**
 
@@ -69,13 +56,7 @@
 -keep class org.maplibre.android.** { *; }
 -dontwarn org.maplibre.android.**
 
-# Keep domain model classes (used by Gson and Room)
+# Keep domain model classes and local/remote DTOs (used by kotlinx.serialization and Room)
 -keepclassmembers class com.smiledev.rafiq_quran.domain.model.** { *; }
 -keepclassmembers class com.smiledev.rafiq_quran.data.local.** { *; }
 -keepclassmembers class com.smiledev.rafiq_quran.data.remote.** { *; }
-
-# Keep private Gson model classes used via TypeToken reflection (asset JSON parsing)
--keep class com.smiledev.rafiq_quran.data.repository.ReciterRaw { *; }
--keep class com.smiledev.rafiq_quran.data.repository.AsmaulHusnaRaw { *; }
--keep class com.smiledev.rafiq_quran.data.repository.PrayerGuidanceRaw { *; }
--keep class com.smiledev.rafiq_quran.data.repository.PrayerStepRaw { *; }

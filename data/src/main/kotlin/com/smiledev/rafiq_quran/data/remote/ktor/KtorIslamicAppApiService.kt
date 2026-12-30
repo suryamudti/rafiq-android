@@ -9,7 +9,7 @@ import io.ktor.client.request.parameter
 
 class KtorIslamicAppApiService(
     private val client: HttpClient,
-    private val baseUrl: String = "https://api.quran.com/"
+    private val baseUrl: String = "https://api.islamic.app/"
 ) : IslamicAppApiService {
 
     override suspend fun getVerseWithTafsir(

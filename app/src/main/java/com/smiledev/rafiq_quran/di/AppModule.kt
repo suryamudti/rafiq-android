@@ -60,17 +60,20 @@ import com.smiledev.rafiq_quran.data.remote.GithubReleaseApiService
 import com.smiledev.rafiq_quran.data.repository.AppUpdateRepositoryImpl
 import com.smiledev.rafiq_quran.domain.repository.AppUpdateRepository
 import com.smiledev.rafiq_quran.domain.usecase.CheckAppUpdateUseCase
+import com.smiledev.rafiq_quran.data.remote.ktor.KtorAladhanApiService
+import com.smiledev.rafiq_quran.data.remote.ktor.KtorClientFactory
+import com.smiledev.rafiq_quran.data.remote.ktor.KtorEQuranApiService
+import com.smiledev.rafiq_quran.data.remote.ktor.KtorGithubReleaseApiService
+import com.smiledev.rafiq_quran.data.remote.ktor.KtorIslamicAppApiService
+import com.smiledev.rafiq_quran.data.remote.ktor.KtorMetalPriceApiService
+import com.smiledev.rafiq_quran.data.remote.ktor.KtorOverpassApiService
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
-import java.util.concurrent.TimeUnit
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
+import io.ktor.client.HttpClient
 import javax.inject.Named
 import javax.inject.Singleton
 
@@ -167,192 +170,58 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideOkHttpClient(@ApplicationContext context: Context): OkHttpClient {
+    fun provideHttpClient(@ApplicationContext context: Context): HttpClient {
         val isDebuggable = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        return OkHttpClient.Builder()
-            .connectTimeout(30, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
-            .addInterceptor { chain ->
-                val request = chain.request().newBuilder()
-                    .header("User-Agent", "RafiqApp/1.0 (Android Islamic App)")
-                    .build()
-                chain.proceed(request)
-            }
-            .apply {
-                if (isDebuggable) {
-                    addInterceptor(HttpLoggingInterceptor().apply {
-                        level = HttpLoggingInterceptor.Level.BASIC
-                    })
-                }
-            }
-            .build()
+        return KtorClientFactory.createDefaultHttpClient(
+            timeoutMs = 30_000L,
+            enableLogging = isDebuggable,
+            userAgent = "RafiqApp/1.0 (Android Islamic App)"
+        )
     }
 
     @Provides
     @Singleton
     @Named("metalpriceClient")
-    fun provideMetalPriceOkHttpClient(@ApplicationContext context: Context): OkHttpClient {
+    fun provideMetalPriceHttpClient(@ApplicationContext context: Context): HttpClient {
         val isDebuggable = (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        return OkHttpClient.Builder()
-            .connectTimeout(5, TimeUnit.SECONDS)
-            .readTimeout(5, TimeUnit.SECONDS)
-            .writeTimeout(5, TimeUnit.SECONDS)
-            .addInterceptor { chain ->
-                val request = chain.request().newBuilder()
-                    .header("User-Agent", "RafiqApp/1.0 (Android Islamic App)")
-                    .build()
-                chain.proceed(request)
-            }
-            .apply {
-                if (isDebuggable) {
-                    addInterceptor(HttpLoggingInterceptor().apply {
-                        level = HttpLoggingInterceptor.Level.BASIC
-                    })
-                }
-            }
-            .build()
+        return KtorClientFactory.createDefaultHttpClient(
+            timeoutMs = 5_000L,
+            enableLogging = isDebuggable,
+            userAgent = "RafiqApp/1.0 (Android Islamic App)"
+        )
     }
 
     @Provides
     @Singleton
-    fun provideGsonConverterFactory(): GsonConverterFactory {
-        return GsonConverterFactory.create()
+    fun provideAladhanApiService(client: HttpClient): AladhanApiService {
+        return KtorAladhanApiService(client = client)
     }
 
     @Provides
     @Singleton
-    @Named("aladhan")
-    fun provideAladhanRetrofit(
-        client: OkHttpClient,
-        gson: GsonConverterFactory
-    ): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl("https://api.aladhan.com/")
-            .client(client)
-            .addConverterFactory(gson)
-            .build()
+    fun provideMetalPriceApiService(@Named("metalpriceClient") client: HttpClient): MetalPriceApiService {
+        return KtorMetalPriceApiService(client = client)
     }
 
     @Provides
     @Singleton
-    @Named("metalprice")
-    fun provideMetalPriceRetrofit(
-        @Named("metalpriceClient") client: OkHttpClient,
-        gson: GsonConverterFactory
-    ): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl("https://api.metals.live/")
-            .client(client)
-            .addConverterFactory(gson)
-            .build()
+    fun provideIslamicAppApiService(client: HttpClient): IslamicAppApiService {
+        return KtorIslamicAppApiService(client = client)
     }
 
     @Provides
     @Singleton
-    fun provideAladhanApiService(@Named("aladhan") aladhanRetrofit: Retrofit): AladhanApiService {
-        return aladhanRetrofit.create(AladhanApiService::class.java)
+    fun provideEQuranApiService(client: HttpClient): EQuranApiService {
+        return KtorEQuranApiService(client = client)
     }
 
     @Provides
     @Singleton
-    fun provideMetalPriceApiService(@Named("metalprice") metalPriceRetrofit: Retrofit): MetalPriceApiService {
-        return metalPriceRetrofit.create(MetalPriceApiService::class.java)
-    }
-
-    @Provides
-    @Singleton
-    @Named("islamicapp")
-    fun provideIslamicAppRetrofit(
-        client: OkHttpClient,
-        gson: GsonConverterFactory
-    ): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl("https://api.islamic.app/")
-            .client(client)
-            .addConverterFactory(gson)
-            .build()
-    }
-
-    @Provides
-    @Singleton
-    fun provideIslamicAppApiService(@Named("islamicapp") retrofit: Retrofit): IslamicAppApiService {
-        return retrofit.create(IslamicAppApiService::class.java)
-    }
-
-    @Provides
-    @Singleton
-    @Named("equran")
-    fun provideEQuranRetrofit(
-        client: OkHttpClient,
-        gson: GsonConverterFactory
-    ): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl("https://equran.id/")
-            .client(client)
-            .addConverterFactory(gson)
-            .build()
-    }
-
-    @Provides
-    @Singleton
-    fun provideEQuranApiService(@Named("equran") retrofit: Retrofit): EQuranApiService {
-        return retrofit.create(EQuranApiService::class.java)
-    }
-
-    @Provides
-    @Singleton
-    @Named("overpass")
-    fun provideOverpassRetrofit(
-        client: OkHttpClient,
-        gson: GsonConverterFactory
-    ): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl("https://overpass-api.de/api/")
-            .client(client)
-            .addConverterFactory(gson)
-            .build()
-    }
-
-    @Provides
-    @Singleton
-    @Named("overpass-mirror")
-    fun provideOverpassMirrorRetrofit(
-        client: OkHttpClient,
-        gson: GsonConverterFactory
-    ): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl("https://overpass.kumi.systems/api/")
-            .client(client)
-            .addConverterFactory(gson)
-            .build()
-    }
-
-    @Provides
-    @Singleton
-    @Named("overpass-mirror-2")
-    fun provideOverpassMirror2Retrofit(
-        client: OkHttpClient,
-        gson: GsonConverterFactory
-    ): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl("https://maps.mail.ru/osm/tools/overpass/api/")
-            .client(client)
-            .addConverterFactory(gson)
-            .build()
-    }
-
-    @Provides
-    @Singleton
-    fun provideOverpassApiServices(
-        @Named("overpass") overpassRetrofit: Retrofit,
-        @Named("overpass-mirror") overpassMirrorRetrofit: Retrofit,
-        @Named("overpass-mirror-2") overpassMirror2Retrofit: Retrofit
-    ): List<@JvmSuppressWildcards OverpassApiService> {
+    fun provideOverpassApiServices(client: HttpClient): List<@JvmSuppressWildcards OverpassApiService> {
         return listOf(
-            overpassRetrofit.create(OverpassApiService::class.java),
-            overpassMirrorRetrofit.create(OverpassApiService::class.java),
-            overpassMirror2Retrofit.create(OverpassApiService::class.java)
+            KtorOverpassApiService(client = client, baseUrl = "https://overpass-api.de/api/"),
+            KtorOverpassApiService(client = client, baseUrl = "https://overpass.kumi.systems/api/"),
+            KtorOverpassApiService(client = client, baseUrl = "https://maps.mail.ru/osm/tools/overpass/api/")
         )
     }
 
@@ -396,22 +265,8 @@ object AppModule {
 
     @Provides
     @Singleton
-    @Named("github")
-    fun provideGithubRetrofit(
-        client: OkHttpClient,
-        gson: GsonConverterFactory
-    ): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl("https://api.github.com/")
-            .client(client)
-            .addConverterFactory(gson)
-            .build()
-    }
-
-    @Provides
-    @Singleton
-    fun provideGithubReleaseApiService(@Named("github") retrofit: Retrofit): GithubReleaseApiService {
-        return retrofit.create(GithubReleaseApiService::class.java)
+    fun provideGithubReleaseApiService(client: HttpClient): GithubReleaseApiService {
+        return KtorGithubReleaseApiService(client = client)
     }
 
     @Provides

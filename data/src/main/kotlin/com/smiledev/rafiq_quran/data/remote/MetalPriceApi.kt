@@ -1,7 +1,6 @@
 package com.smiledev.rafiq_quran.data.remote
 
 import kotlinx.serialization.Serializable
-import retrofit2.http.GET
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -14,10 +13,8 @@ data class MetalSpotPrice(
 )
 
 interface MetalPriceApiService {
-    @GET("v1/spot/gold")
     suspend fun getGoldPrice(): List<MetalSpotPrice>
 
-    @GET("v1/spot/silver")
     suspend fun getSilverPrice(): List<MetalSpotPrice>
 }
 

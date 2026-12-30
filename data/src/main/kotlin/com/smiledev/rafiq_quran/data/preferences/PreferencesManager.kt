@@ -7,8 +7,9 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.google.gson.Gson
+import com.smiledev.rafiq_quran.data.remote.ktor.KtorClientFactory
 import com.smiledev.rafiq_quran.domain.model.PrayerTimesData
+import kotlinx.serialization.encodeToString
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -461,7 +462,7 @@ class PreferencesManager @Inject constructor(
         context.dataStore.edit { prefs -> prefs[STORY_FONT_SIZE] = size }
     }
 
-    private val gson = Gson()
+    private val jsonParser = KtorClientFactory.defaultJson
 
     /**
      * Retrieves the cached prayer times if present in DataStore.
@@ -475,7 +476,7 @@ class PreferencesManager @Inject constructor(
         val lon = prefs[PRAYER_CACHE_LON]?.toDoubleOrNull() ?: return null
         val method = prefs[PRAYER_CACHE_METHOD] ?: return null
         val json = prefs[PRAYER_CACHE_DATA] ?: return null
-        val data = runCatching { gson.fromJson(json, PrayerTimesData::class.java) }.getOrNull() ?: return null
+        val data = runCatching { jsonParser.decodeFromString<PrayerTimesData>(json) }.getOrNull() ?: return null
         return CachedPrayerTimes(date, lat, lon, method, data)
     }
 
@@ -489,7 +490,7 @@ class PreferencesManager @Inject constructor(
         method: Int,
         data: PrayerTimesData
     ) {
-        val json = gson.toJson(data)
+        val json = jsonParser.encodeToString(data)
         context.dataStore.edit { prefs ->
             prefs[PRAYER_CACHE_DATE] = date
             prefs[PRAYER_CACHE_LAT] = lat.toString()
